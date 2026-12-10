@@ -1,6 +1,9 @@
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 class Account {
     private final String accountNumber;
@@ -9,6 +12,7 @@ class Account {
     private BigDecimal balance;
     private BigDecimal maxTransactionAmount = BigDecimal.valueOf(50000);
     private BigDecimal minimunSavingBalance = BigDecimal.valueOf(200);
+    List<Transaction> transactions = new ArrayList<>();
 
     public Account(String accountNumber, String holderName, AccountType accountType, BigDecimal balance) {
         this.accountNumber = accountNumber;
@@ -35,7 +39,9 @@ class Account {
 
     public void deposit(BigDecimal amount) {
         validateTransactionAmount(amount);
+
         balance = balance.add(amount).setScale(2, RoundingMode.HALF_UP);
+        transactions.add(new Transaction(amount, TransactionType.DEPOSIT, Instant.now()));
     }
 
     public void withdraw(BigDecimal amount) {
@@ -49,6 +55,11 @@ class Account {
                     "SAVINGS accounts must keep a minimum balance of " + minimunSavingBalance);
         }
         balance = remainingBalance;
+        transactions.add(new Transaction(amount, TransactionType.WITHDRAWAL, Instant.now()));
+    }
+
+    public List<Transaction> printStatement() {
+        return transactions.reversed();
     }
 
     private void validateTransactionAmount(BigDecimal amount) {

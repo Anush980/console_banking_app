@@ -3,9 +3,20 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Interface {
+
+     private static final String FILE_PATH = "accounts.txt";
     public static void main(String[] args) {
+        FileStorage file = new FileStorage();
+       
         Bank bank = new Bank();
         Scanner sc = new Scanner(System.in);
+
+        List<Account> loadedAccounts = file.loadAccounts(FILE_PATH);
+
+        for (Account acc : loadedAccounts) {
+            bank.addAccount(acc);
+        }
+        System.out.println("Loaded " + loadedAccounts.size());
 
         while (true) {
             System.out.println("Welcome to the Bank Application!");
@@ -13,8 +24,10 @@ public class Interface {
             System.out.println("1. Open a new account");
             System.out.println("2. Deposit money");
             System.out.println("3. Withdraw money");
-            System.out.println("4. List accounts");
-            System.out.println("5. Exit");
+            System.out.println("4. Transfer money");
+            System.out.println("5. List accounts");
+            System.out.println("6. Statement");
+            System.out.println("7. Exit");
 
             int choice = sc.nextInt();
             sc.nextLine();
@@ -84,6 +97,26 @@ public class Interface {
                     break;
                 }
                 case 4: {
+                    System.out.println("Enter the account number you want to transfer money FROM : ");
+                    String fromAccountNumber = sc.nextLine().trim();
+
+                    System.out.println("Enter the account number you want to transfer money TO : ");
+                    String toAccountNumber = sc.nextLine().trim();
+
+                    System.out.println("Enter the amount you want to transfer : ");
+                    BigDecimal amount = new BigDecimal(sc.nextLine().trim());
+
+                    try {
+                        bank.transferFunds(fromAccountNumber, toAccountNumber, amount);
+                        System.out.println("Transfer Successful!");
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                }
+                case 5: {
                     List<Account> accounts = bank.listAccounts();
                     if (accounts.isEmpty()) {
                         System.out.println("No accounts found!");
@@ -97,8 +130,21 @@ public class Interface {
                     }
                     break;
                 }
-                case 5:
-                    System.out.println("Exiting the application. Goodbye!");
+                case 6: {
+                    System.out.println("Enter the account number");
+                    String accountNumber = sc.nextLine().trim();
+                    Account account = bank.findAccount(accountNumber);
+                    List<Transaction> transactions = account.printStatement();
+                    for (Transaction tsx : transactions) {
+                        System.out.println("Transaction Type: " + tsx.getTransactionType() + ", Amount: "
+                                + tsx.getAmount() + ", TimeStamp: " + tsx.getTimeStamp());
+                    }
+                    break;
+                }
+
+                case 7:
+                    file.saveAccounts(bank.listAccounts(), FILE_PATH);
+                    System.out.println("Accounts saved to " + FILE_PATH + ". Exiting the application. Goodbye!");
                     sc.close();
                     return;
                 default:
